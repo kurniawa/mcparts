@@ -864,12 +864,12 @@
                             @endforeach
                         </table>
                         @endif
-                        {{-- @if (Auth::user()->username === 'kuruniawa') --}}
+                        @if (Auth::user()->role === 'superadmin' || Auth::user()->role === 'developer')
                         <div class="flex justify-end mt-1">
                             {{-- <a href="{{ route('accounting.search_related_accounting', $nota->id) }}" target="_blank" rel="noopener noreferrer" class="bg-sky-400 text-white font-bold rounded-xl px-1 text-xs">edit</a> --}}
                             <a href="{{ route('accounting_invoices.edit_payment_history', $nota->id) }}" target="_blank" rel="noopener noreferrer" class="bg-sky-400 text-white font-bold rounded-xl px-1 text-xs">edit</a>
                         </div>
-                        {{-- @endif --}}
+                        @endif
                     </div>
                     {{-- END - HISTORI PEMBAYARAN --}}
                     {{-- SRJALAN_ALL -> PILIHAN SRJALAN --}}

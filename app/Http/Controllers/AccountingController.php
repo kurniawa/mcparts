@@ -560,7 +560,8 @@ class AccountingController extends Controller
                          * Artinya ada perubahan nilai amount_due atau amount_paid antara yang lama dan yang baru.
                          */
                         $amount_due_new = $post['related_not_yet_paid_off_invoices']['amount_due'][$i][$j];
-                        $amount_paid_new = $post['related_not_yet_paid_off_invoices']['amount_paid'][$i][$j];
+                        $amount_paid = $post['related_not_yet_paid_off_invoices']['amount_paid'][$i][$j];
+                        $amount_paid_total = $amount_paid;
                         // if ($amount_due_new == $related_nota->amount_due || $amount_paid_new == $related_nota->amount_paid_new) {
                         //     continue;
                         // }
@@ -581,9 +582,9 @@ class AccountingController extends Controller
                         (string) $post['related_not_yet_paid_off_invoices']['balance_used'][$i][$j],
                         2 // skala desimal sesuai decimal(15,2)
                         );
-                        $amount_paid_new = bcadd(
+                        $amount_paid_total = bcadd(
                         (string) $related_nota->amount_paid,
-                        (string) $amount_paid_new,
+                        (string) $amount_paid_total,
                         2 // skala desimal sesuai decimal(15,2)
                         );
 
@@ -628,7 +629,7 @@ class AccountingController extends Controller
                             'total_discount' => $total_discount,
                             'discount_description' => $discount_description,
                             'amount_due' => $amount_due_new,
-                            'amount_paid' => $amount_paid_new,
+                            'amount_paid' => $amount_paid_total,
                             'balance_used' => $balance_used_new,
                             'overpayment' => $remaining_balance_new,
                             'finished_at' => $finished_at,
@@ -689,19 +690,20 @@ class AccountingController extends Controller
                             'total_discount' => (float)$post['related_not_yet_paid_off_invoices']['total_discount'][$i][$j],
                             'discount_description' => $discount_description,
                             'amount_due' => $amount_due_new,
-                            'amount_paid' => $post['related_not_yet_paid_off_invoices']['amount_paid'][$i][$j],
+                            'amount_paid' => $amount_paid,
                             'balance_used' => $post['related_not_yet_paid_off_invoices']['balance_used'][$i][$j],
                             'total_amount' => $related_nota->harga_total,
                             'remaining_funds' => $remaining_balance_new,
                             'balance' => $post['sisa_saldo'][$i],
                             'overpayment' => $remaining_balance_new,
+                            'amount_paid_total' => $amount_paid_total,
                             'status' => $accounting_invoice_status,
                             'created_at' => $created_at,
                         ];
                         if (!$related_accounting_invoice) {
                             // Buat record baru di tabel accounting_invoices
                             $chosen_selection = 1;
-                            if ( (float) $post['related_not_yet_paid_off_invoices']['amount_paid'][$i][$j] > 0.00) {
+                            if ( (float) $amount_paid > 0.00) {
                                 $invoice_data['time_key'] = $this_time_key;
                                 $invoice_data['created_at'] = $created_at;
                                 $related_accounting_invoice = AccountingInvoice::create($invoice_data);
